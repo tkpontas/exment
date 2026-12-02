@@ -1072,7 +1072,7 @@ class ConditionTest extends UnitTestBase
      * @param string|null $tableName
      * @return void
      */
-    protected function _testColumnSelectMulti($target_value, array $values, int $filterOption, bool $result, string $tableName = null)
+    protected function _testColumnSelectMulti($target_value, array $values, int $filterOption, bool $result, ?string $tableName = null)
     {
         $this->__testColumn('select_multiple', $target_value, $values, $filterOption, $result, $tableName);
     }
@@ -1615,6 +1615,42 @@ class ConditionTest extends UnitTestBase
         $this->_testColumnBooleanNullCheck('ng', FilterOption::NULL, false);
         $this->_testColumnBooleanNullCheck(1, FilterOption::NULL, false);
         $this->_testColumnBooleanNullCheck(0, FilterOption::NULL, false);
+    }
+
+    /**
+     * A true/false column whose values are text ("ok" and "ng"): "eq" and "ne" compare them as text,
+     * not as numbers (where any two texts are 0 and always match).
+     *
+     * @return void
+     */
+    public function testColumnBooleanEqText()
+    {
+        $this->_testColumnBoolean('ok', ['ok'], FilterOption::EQ, true);
+        $this->_testColumnBoolean('ng', ['ng'], FilterOption::EQ, true);
+        $this->_testColumnBoolean('ok', ['ng'], FilterOption::EQ, false);
+        $this->_testColumnBoolean('ng', ['ok'], FilterOption::EQ, false);
+    }
+    /**
+     * @return void
+     */
+    public function testColumnBooleanNeText()
+    {
+        $this->_testColumnBoolean('ok', ['ng'], FilterOption::NE, true);
+        $this->_testColumnBoolean('ng', ['ok'], FilterOption::NE, true);
+        $this->_testColumnBoolean('ok', ['ok'], FilterOption::NE, false);
+        $this->_testColumnBoolean('ng', ['ng'], FilterOption::NE, false);
+    }
+    /**
+     * A true/false column whose values are numbers: still compared as numbers.
+     *
+     * @return void
+     */
+    public function testColumnBooleanEqNumber()
+    {
+        $this->_testColumnBoolean(1, ['1', 1, '1.0'], FilterOption::EQ, true);
+        $this->_testColumnBoolean(0, ['1', 1], FilterOption::EQ, false);
+        $this->_testColumnBoolean(0, ['1'], FilterOption::NE, true);
+        $this->_testColumnBoolean(1, ['1.0'], FilterOption::NE, false);
     }
 
     /**
@@ -2342,7 +2378,7 @@ class ConditionTest extends UnitTestBase
      * @param boolean $result
      * @return void
      */
-    protected function __testColumn(string $column_name, $target_value, array $values, int $filterOption, bool $result, string $tableName = null)
+    protected function __testColumn(string $column_name, $target_value, array $values, int $filterOption, bool $result, ?string $tableName = null)
     {
         $this->initAllTest();
 
